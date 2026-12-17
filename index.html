@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>OSRS Bingo — Paid Players Roster</title>
+  <title>OSRS Bingo — Paid Players Roster & Team Draft</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
@@ -24,94 +24,210 @@
       </div>
     </header>
 
-    <!-- Summary Stats Bar -->
-    <section class="stats-grid" aria-label="Roster Summary">
-      <div class="stat-card">
-        <span class="stat-label">Paid Players</span>
-        <span class="stat-value" id="stat-total-players">—</span>
-      </div>
-      <div class="stat-card">
-        <span class="stat-label">Combined EHB</span>
-        <span class="stat-value" id="stat-total-ehb">—</span>
-      </div>
-      <div class="stat-card">
-        <span class="stat-label">Average EHB</span>
-        <span class="stat-value" id="stat-avg-ehb">—</span>
-      </div>
-      <div class="stat-card">
-        <span class="stat-label">Pending Verify</span>
-        <span class="stat-value warning" id="stat-questionable">—</span>
-      </div>
-    </section>
+    <!-- Navigation Tabs -->
+    <nav class="osrs-tabs" role="tablist" aria-label="Page Sections">
+      <button
+        class="osrs-tab active"
+        role="tab"
+        aria-selected="true"
+        aria-controls="tab-roster"
+        id="tab-btn-roster"
+        data-tab="roster"
+      >
+        Roster
+      </button>
+      <button
+        class="osrs-tab"
+        role="tab"
+        aria-selected="false"
+        aria-controls="tab-draft"
+        id="tab-btn-draft"
+        data-tab="draft"
+      >
+        Team Draft (3 Teams)
+      </button>
+    </nav>
 
-    <!-- Main Scroll Panel -->
-    <main class="osrs-panel">
-      <div class="controls-bar">
-        <div class="search-wrap">
-          <label for="search-input" class="sr-only">Search username</label>
-          <input
-            type="text"
-            id="search-input"
-            class="osrs-input"
-            placeholder="Search username..."
-            autocomplete="off"
-          />
+    <!-- TAB 1: ROSTER -->
+    <div id="tab-roster" class="tab-panel active" role="tabpanel" aria-labelledby="tab-btn-roster">
+      <!-- Summary Stats Bar -->
+      <section class="stats-grid" aria-label="Roster Summary">
+        <div class="stat-card">
+          <span class="stat-label">Paid Players</span>
+          <span class="stat-value" id="stat-total-players">—</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Combined EHB</span>
+          <span class="stat-value" id="stat-total-ehb">—</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Average EHB</span>
+          <span class="stat-value" id="stat-avg-ehb">—</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Pending Verify</span>
+          <span class="stat-value warning" id="stat-questionable">—</span>
+        </div>
+      </section>
+
+      <!-- Main Scroll Panel -->
+      <main class="osrs-panel">
+        <div class="controls-bar">
+          <div class="search-wrap">
+            <label for="search-input" class="sr-only">Search username</label>
+            <input
+              type="text"
+              id="search-input"
+              class="osrs-input"
+              placeholder="Search username..."
+              autocomplete="off"
+            />
+          </div>
+
+          <div class="filter-group" role="group" aria-label="Tier Filter">
+            <button class="osrs-btn active" data-tier="all">All</button>
+            <button class="osrs-btn" data-tier="late">Late Game</button>
+            <button class="osrs-btn" data-tier="mid">Mid Game</button>
+            <button class="osrs-btn" data-tier="early">Early Game</button>
+          </div>
+
+          <div class="sort-wrap">
+            <select id="sort-select" class="osrs-input osrs-select" aria-label="Sort players">
+              <option value="ehb-desc">Sort: EHB (High → Low)</option>
+              <option value="ehb-asc">Sort: EHB (Low → High)</option>
+              <option value="name-asc">Sort: Name (A → Z)</option>
+              <option value="name-desc">Sort: Name (Z → A)</option>
+            </select>
+          </div>
         </div>
 
-        <div class="filter-group" role="group" aria-label="Tier Filter">
-          <button class="osrs-btn active" data-tier="all">All</button>
-          <button class="osrs-btn" data-tier="end">End Game</button>
-          <button class="osrs-btn" data-tier="mid">Mid Game</button>
-          <button class="osrs-btn" data-tier="early">Early Game</button>
+        <p class="tier-legend">
+          <strong>Suggested Tiers (by EHB):</strong>
+          <span class="badge tier-end">Late Game (600+)</span>
+          <span class="badge tier-mid">Mid Game (150–599)</span>
+          <span class="badge tier-early">Early Game (&lt;150)</span>
+        </p>
+
+        <div class="table-container">
+          <table class="osrs-table">
+            <thead>
+              <tr>
+                <th class="col-rank">Rank</th>
+                <th class="col-name">Username</th>
+                <th class="col-ehb">EHB</th>
+                <th class="col-tier">Tier</th>
+                <th class="col-link">WOM Profile</th>
+              </tr>
+            </thead>
+            <tbody id="players-tbody"></tbody>
+          </table>
+        </div>
+        <div id="empty-state" class="empty-state" hidden>
+          No adventurers match your search.
+        </div>
+      </main>
+
+      <!-- Questionable Entries Panel -->
+      <section class="osrs-panel warning-panel" aria-labelledby="questionable-heading">
+        <div class="panel-header">
+          <h2 id="questionable-heading">Questionable Entries</h2>
+          <span class="warning-tag">Needs Confirmation</span>
+        </div>
+        <p class="panel-note">
+          The following entries have gp recorded in the clan coffer and require organizer verification before being added to the main draft.
+        </p>
+        <ul class="questionable-list" id="questionable-list"></ul>
+      </section>
+    </div>
+
+    <!-- TAB 2: TEAM DRAFT -->
+    <div id="tab-draft" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-draft" hidden>
+      <!-- Draft Turn Banner & Controls -->
+      <section class="osrs-panel draft-status-panel" aria-label="Draft Controls">
+        <div class="draft-status-top">
+          <div>
+            <div class="draft-turn-label">Current Turn</div>
+            <div class="draft-turn-value" id="draft-turn-display">Team Alpha</div>
+          </div>
+          <div class="draft-progress-wrap">
+            <span class="stat-label" id="draft-remaining-label">33 players left in pools</span>
+            <div class="draft-actions">
+              <button class="osrs-btn" id="btn-undo-pick" disabled>Undo Last Pick</button>
+              <button class="osrs-btn danger-btn" id="btn-reset-draft">Reset Draft</button>
+            </div>
+          </div>
+        </div>
+        <p class="draft-hint">
+          Click any player from the <strong>Early Game</strong>, <strong>Mid Game</strong>, or <strong>Late Game</strong> pools below to assign them to the current team. Turns rotate automatically: <strong>Team Alpha → Team Beta → Team Charlie</strong> until all pools are empty.
+        </p>
+      </section>
+
+      <!-- Three Player Pools -->
+      <section class="pools-grid" aria-label="Player Pools">
+        <div class="osrs-panel pool-panel pool-early">
+          <div class="pool-header">
+            <h3>Early Game</h3>
+            <span class="badge tier-early" id="pool-count-early">0</span>
+          </div>
+          <div class="pool-subtitle">&lt; 150 EHB</div>
+          <ul class="pool-list" id="pool-list-early"></ul>
         </div>
 
-        <div class="sort-wrap">
-          <select id="sort-select" class="osrs-input osrs-select" aria-label="Sort players">
-            <option value="ehb-desc">Sort: EHB (High → Low)</option>
-            <option value="ehb-asc">Sort: EHB (Low → High)</option>
-            <option value="name-asc">Sort: Name (A → Z)</option>
-            <option value="name-desc">Sort: Name (Z → A)</option>
-          </select>
+        <div class="osrs-panel pool-panel pool-mid">
+          <div class="pool-header">
+            <h3>Mid Game</h3>
+            <span class="badge tier-mid" id="pool-count-mid">0</span>
+          </div>
+          <div class="pool-subtitle">150–599 EHB</div>
+          <ul class="pool-list" id="pool-list-mid"></ul>
         </div>
-      </div>
 
-      <p class="tier-legend">
-        <strong>Suggested Tiers (by EHB):</strong>
-        <span class="badge tier-end">End Game (600+)</span>
-        <span class="badge tier-mid">Mid Game (150–599)</span>
-        <span class="badge tier-early">Early Game (&lt;150)</span>
-      </p>
+        <div class="osrs-panel pool-panel pool-late">
+          <div class="pool-header">
+            <h3>Late Game</h3>
+            <span class="badge tier-end" id="pool-count-late">0</span>
+          </div>
+          <div class="pool-subtitle">600+ EHB</div>
+          <ul class="pool-list" id="pool-list-late"></ul>
+        </div>
+      </section>
 
-      <div class="table-container">
-        <table class="osrs-table">
-          <thead>
-            <tr>
-              <th class="col-rank">Rank</th>
-              <th class="col-name">Username</th>
-              <th class="col-ehb">EHB</th>
-              <th class="col-tier">Tier</th>
-              <th class="col-link">WOM Profile</th>
-            </tr>
-          </thead>
-          <tbody id="players-tbody"></tbody>
-        </table>
-      </div>
-      <div id="empty-state" class="empty-state" hidden>
-        No adventurers match your search.
-      </div>
-    </main>
+      <!-- Three Drafted Teams -->
+      <section class="teams-grid" aria-label="Drafted Teams">
+        <div class="osrs-panel team-panel" id="team-panel-1">
+          <div class="team-header">
+            <div>
+              <h3>Team Alpha</h3>
+              <span class="team-meta" id="team-meta-1">0 players • 0 EHB</span>
+            </div>
+            <span class="turn-pill" id="turn-pill-1">On the Clock</span>
+          </div>
+          <ul class="team-list" id="team-list-1"></ul>
+        </div>
 
-    <!-- Questionable Entries Panel -->
-    <section class="osrs-panel warning-panel" aria-labelledby="questionable-heading">
-      <div class="panel-header">
-        <h2 id="questionable-heading">Questionable Entries</h2>
-        <span class="warning-tag">Needs Confirmation</span>
-      </div>
-      <p class="panel-note">
-        The following entries have gp recorded in the clan coffer and require organizer verification before being added to the main draft.
-      </p>
-      <ul class="questionable-list" id="questionable-list"></ul>
-    </section>
+        <div class="osrs-panel team-panel" id="team-panel-2">
+          <div class="team-header">
+            <div>
+              <h3>Team Beta</h3>
+              <span class="team-meta" id="team-meta-2">0 players • 0 EHB</span>
+            </div>
+            <span class="turn-pill" id="turn-pill-2" hidden>On the Clock</span>
+          </div>
+          <ul class="team-list" id="team-list-2"></ul>
+        </div>
+
+        <div class="osrs-panel team-panel" id="team-panel-3">
+          <div class="team-header">
+            <div>
+              <h3>Team Charlie</h3>
+              <span class="team-meta" id="team-meta-3">0 players • 0 EHB</span>
+            </div>
+            <span class="turn-pill" id="turn-pill-3" hidden>On the Clock</span>
+          </div>
+          <ul class="team-list" id="team-list-3"></ul>
+        </div>
+      </section>
+    </div>
 
     <footer class="osrs-footer">
       <p>Generated for GitHub Pages hosting • Click any player's Wise Old Man link to inspect live hiscores</p>
