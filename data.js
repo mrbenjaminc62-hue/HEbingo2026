@@ -116,14 +116,13 @@ const PAID_PLAYERS = [
   },
   {
     "rank": 24,
-    "username": "PureGrymwald",
-    "ehb": 120,
-    "note": "Unverified placeholder EHB"
+    "username": "bryanlindsay",
+    "ehb": 105
   },
   {
     "rank": 25,
-    "username": "bryanlindsay",
-    "ehb": 105
+    "username": "PureGrymwald",
+    "ehb": 88
   },
   {
     "rank": 26,
